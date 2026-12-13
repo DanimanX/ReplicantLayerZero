@@ -1,0 +1,11 @@
+# Native verification profile for RayForce (gunlock).
+#
+# One line per routine: ADDR<TAB>STATUS<TAB>AVG_CYCLES<TAB>VERIFIED<TAB>MISMATCHES<TAB>NAME
+# STATUS "clean" means the translation was bit-exact against the interpreter for every sampled call
+# and it was measured executing natively with this cycle cost; "dirty" keeps the routine in the 68000
+# interpreter. A routine absent from this file stays interpreted.
+#
+# Empty for now: the gunlock translations have not yet been measured clean against this host's
+# interpreter (a --native-verify run reports mismatches), so nothing dispatches natively and the game
+# runs entirely on the verified 68EC020 interpreter. Fill this in from a clean --native-verify run
+# (--native-profile-out) to enable native dispatch for the routines that verify clean.
