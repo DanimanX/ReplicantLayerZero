@@ -9,7 +9,7 @@ struct Settings {
     int window_scale = 3;      // initial window height = 224 * window_scale (16:9 when bezel is on, 4:3 when off)
     int render_scale = 1;      // internal resolution multiplier 1..4
     int aspect = 0;            // 0 = 4:3, 1 = integer, 2 = stretch
-    int rotation = 0;          // clockwise screen rotation in degrees: 0, 90, 180, 270 (90/270 = tate mode)
+    int rotation = 90;         // clockwise screen rotation in degrees: 0, 90, 180, 270 (90/270 = tate mode, default)
     bool linear = false;
     bool show_fps = false;
     bool fullscreen = false;
