@@ -352,7 +352,10 @@ int main(int argc, char** argv) {
     // Fullscreen from the start (not after the fact): on fbdev/Mali handhelds a window bigger than the panel makes every
     // swap pay for a scaled surface.
     const bool tate_init = st.rotation == 90 || st.rotation == 270;
-    const int init_h = tate_init ? 320 * st.window_scale : 224 * st.window_scale;
+    // Tate with the cabinet bezel on gets vertical margin so the art can become top/bottom strips.
+    const int init_h = tate_init ? (st.bezel ? (int)std::lround(320.0 * st.window_scale * 1.30)
+                                             : 320 * st.window_scale)
+                                 : 224 * st.window_scale;
     const int init_w = tate_init ? 224 * st.window_scale
                                  : (st.bezel ? (init_h * 16 / 9) : (320 * st.window_scale * 4 / 3));
     SDL_Window* win = SDL_CreateWindow("ReplicantLayerZero " RLZ_VERSION, init_w, init_h,
@@ -745,7 +748,7 @@ int main(int argc, char** argv) {
         // Tate mode: rotate the game screen 90/270 degrees clockwise. The cabinet bezel assumes a landscape
         // 4:3 aperture, so it steps aside while the screen is rotated.
         const bool tate = st.rotation == 90 || st.rotation == 270;
-        if (tate) bcfg.enabled = false;
+        // Tate keeps the bezel: BezelRenderer lays the cabinet art out as top/bottom strips.
         SDL_FRect dst{};
         if (bezel.is_active(ow, oh, bcfg)) {
             dst = bezel.compute_game_rect(ow, oh, bcfg);

@@ -22,12 +22,23 @@ void BezelRenderer::release() {
 
 bool BezelRenderer::is_active(int out_w, int out_h, const BezelConfig& cfg) const {
     if (!cfg.enabled || out_w <= 0 || out_h <= 0) return false;
+    // Landscape: side panels need a wide aperture. Tate: cabinet strips above/below need a
+    // portrait output with vertical margin (a bare 224:320 window has none and stays bezel-less).
+    if ((float)out_h / (float)out_w >= 1.6f) return true;
     return ((float)out_w / (float)out_h) >= 1.48f;
 }
 
 SDL_FRect BezelRenderer::compute_game_rect(int out_w, int out_h, const BezelConfig& cfg) const {
     if (!is_active(out_w, out_h, cfg)) {
         return SDL_FRect{0, 0, (float)out_w, (float)out_h};
+    }
+    if ((float)out_h / (float)out_w >= 1.6f) {
+        // Tate: the portrait aperture takes the whole width and the cabinet art becomes
+        // horizontal strips above and below it.
+        float gw = (float)out_w;
+        float th = gw * (320.0f / 224.0f);
+        if (th > (float)out_h) { th = (float)out_h; gw = th * (224.0f / 320.0f); }
+        return SDL_FRect{ ((float)out_w - gw) * 0.5f, ((float)out_h - th) * 0.5f, gw, th };
     }
     // The cabinet fills the screen: the 4:3 aperture takes the whole height, so the art reaches the
     // top and bottom corners, and the two side panels take every pixel the aperture leaves over. Only
@@ -844,6 +855,25 @@ void BezelRenderer::render(SDL_Renderer* ren, int out_w, int out_h,
         return;
     }
 
+    const bool tate = (float)out_h / (float)out_w >= 1.6f;
+    if (tate) {
+        // Portrait cabinet: the side art becomes horizontal strips above/below the aperture.
+        const int strip = (int)std::lround(game_rect.y);
+        if (strip > 4) {
+            // Portrait cabinet textures: same narrow panels the landscape path builds (the wide
+            // panel rebuild starves the video thread), rotated 90 deg into the strips.
+            ensure_textures(ren, std::max(8, strip), out_w, false, false);
+            const SDL_FRect top{0, 0, (float)out_w, (float)strip};
+            const SDL_FRect bot{0, (float)(out_h - strip), (float)out_w, (float)strip};
+            fill_rect(ren, 0, 0, (float)out_w, (float)strip, 10, 13, 18, 255);
+            fill_rect(ren, 0, (float)(out_h - strip), (float)out_w, (float)strip, 10, 13, 18, 255);
+            if (left_art_) rlz_draw_rot(ren, left_art_, top, 90);
+            if (right_art_) rlz_draw_rot(ren, right_art_, bot, 270);
+            draw_scanlines(ren, game_rect, cfg.scanlines);
+            draw_crt_frame(ren, game_rect);
+            return;
+        }
+    }
     const SDL_FRect left{0, 0, game_rect.x, (float)out_h};
     const SDL_FRect right{game_rect.x + game_rect.w, 0, (float)out_w - (game_rect.x + game_rect.w), (float)out_h};
     ensure_textures(ren, (int)std::lround(left.w), (int)std::lround(left.h),
