@@ -2,8 +2,6 @@
 
 ![ReplicantLayerZero](assets/banner.jpg)
 
-![ReplicantLayerZero demo — gameplay and menu](assets/demo.gif)
-
 A native recompilation of **RayForce** (Taito, 1994 — Taito F3 hardware, MAME `gunlock`) for
 desktop and handhelds, in the spirit of [Symphony68k](https://github.com/DanimanX/Symphony68k)
 (Bubble Bobble II) and [ReplicantGaiden](https://github.com/DanimanX/ReplicantGaiden) (Gaiden Game).
@@ -17,6 +15,8 @@ addresses once they have been measured clean against the interpreter.
 > **The game is NOT included.** You must own an original copy (the `gunlock.zip` ROM set from your
 > own arcade board or a legally obtained dump) and supply it yourself. Nothing ROM-derived is stored
 > in this repository.
+
+![ReplicantLayerZero demo — gameplay and menu](assets/demo.gif)
 
 ## Status
 
