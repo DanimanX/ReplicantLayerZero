@@ -17,7 +17,7 @@ addresses once they have been measured clean against the interpreter.
 > in this repository.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="ReplicantLayerZero demo — gameplay and menu" width="320">
+  <img src="assets/demo-vertical.gif" alt="ReplicantLayerZero demo — gameplay and menu" width="320">
 </p>
 
 ## Status
