@@ -351,8 +351,10 @@ int main(int argc, char** argv) {
     if (handheld) { st.fullscreen = true; if (renderer_pref == "auto") renderer_pref = "opengles2,vulkan,software"; }
     // Fullscreen from the start (not after the fact): on fbdev/Mali handhelds a window bigger than the panel makes every
     // swap pay for a scaled surface.
-    const int init_h = 224 * st.window_scale;
-    const int init_w = st.bezel ? (init_h * 16 / 9) : (320 * st.window_scale * 4 / 3);
+    const bool tate_init = st.rotation == 90 || st.rotation == 270;
+    const int init_h = tate_init ? 320 * st.window_scale : 224 * st.window_scale;
+    const int init_w = tate_init ? 224 * st.window_scale
+                                 : (st.bezel ? (init_h * 16 / 9) : (320 * st.window_scale * 4 / 3));
     SDL_Window* win = SDL_CreateWindow("ReplicantLayerZero " RLZ_VERSION, init_w, init_h,
                                        SDL_WINDOW_RESIZABLE | (st.fullscreen ? RLZ_WINDOW_FULLSCREEN : 0));
     SDL_Renderer* ren = nullptr;
@@ -751,7 +753,7 @@ int main(int argc, char** argv) {
             const float vw = tate ? (float)F3V_HEIGHT : (float)F3V_WIDTH;   // post-rotation game dimensions
             const float vh = tate ? (float)F3V_WIDTH : (float)F3V_HEIGHT;
             float w = (float)ow, h = (float)oh;
-            float ar = st.aspect == 0 ? 4.0f / 3.0f : vw / vh;
+            float ar = st.aspect == 0 ? (tate ? 3.0f / 4.0f : 4.0f / 3.0f) : vw / vh;   // 4:3 classic, mirrored in tate
             if (st.aspect == 2) ar = w / h;               // stretch
             float dw = w, dh = w / ar;
             if (dh > h) { dh = h; dw = h * ar; }

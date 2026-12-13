@@ -33,7 +33,8 @@ static inline void rlz_draw_rot(SDL_Renderer* r, SDL_Texture* t, const SDL_FRect
     SDL_Vertex v[4];
     const SDL_FColor c{1.0f, 1.0f, 1.0f, 1.0f};
     for (int i = 0; i < 4; i++) v[i] = SDL_Vertex{{dd.x + du[i] * dd.w, dd.y + dv[i] * dd.h}, c, {su[i], sv[i]}};
-    SDL_RenderGeometry(r, t, v, 4, nullptr, 0);
+    const int tri[6] = {0, 1, 2, 2, 3, 0};   // two triangles: with no index buffer SDL would read the 4 vertices as a triangle list
+    SDL_RenderGeometry(r, t, v, 4, tri, 6);
 }
 // Menu / pause: stop the device so the queued audio is kept instead of playing out and underrunning.
 static inline void rlz_audio_pause(SDL_AudioStream* s, bool pause) {
