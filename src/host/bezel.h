@@ -25,18 +25,20 @@ public:
     BezelRenderer& operator=(const BezelRenderer&) = delete;
 
     // True when the bezel is enabled and the output is wide enough for side panels.
-    bool is_active(int out_w, int out_h, const BezelConfig& cfg) const;
+    // tate = portrait screen over the widescreen cabinet backdrop (always active when enabled).
+    bool is_active(int out_w, int out_h, const BezelConfig& cfg, bool tate = false) const;
 
     // Game aperture in output pixels: the 4:3 aperture takes the full height, so the cabinet art
     // reaches the top and bottom edges and the panels cover everything the aperture leaves over.
-    SDL_FRect compute_game_rect(int out_w, int out_h, const BezelConfig& cfg) const;
+    SDL_FRect compute_game_rect(int out_w, int out_h, const BezelConfig& cfg, bool tate = false) const;
 
     // Draws the chassis, side art, overlays and optional scanlines. Call after the game texture.
     void render(SDL_Renderer* ren, int out_w, int out_h,
                 const SDL_FRect& game_rect,
                 const GameTelemetry& tel,
                 const BezelConfig& cfg,
-                float time_s);
+                float time_s,
+                bool tate = false);
 
     void release();
 
@@ -52,6 +54,10 @@ private:
     bool fit_left_hud_ = false;
     bool fit_right_hud_ = false;
     bool art_tried_ = false;
+    SDL_Texture* cab_tex_ = nullptr;               // tate: full widescreen cabinet backdrop
+    std::vector<uint32_t> cab_src_;
+    int cab_w_ = 0, cab_h_ = 0;
+    bool cab_tried_ = false;
 
     static float hud_plate_height(float panel_w, float panel_h);
     void ensure_textures(SDL_Renderer* ren, int panel_w, int panel_h,

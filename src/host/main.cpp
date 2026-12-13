@@ -352,11 +352,13 @@ int main(int argc, char** argv) {
     // Fullscreen from the start (not after the fact): on fbdev/Mali handhelds a window bigger than the panel makes every
     // swap pay for a scaled surface.
     const bool tate_init = st.rotation == 90 || st.rotation == 270;
-    // Tate with the cabinet bezel on gets vertical margin so the art can become top/bottom strips.
-    const int init_h = tate_init ? (st.bezel ? (int)std::lround(320.0 * st.window_scale * 1.30)
+    // Tate with the cabinet bezel on runs widescreen: the full cabinet art fills the output and
+    // the portrait screen is centered on it (compute_game_rect keeps it at 88% of the height).
+    const int init_h = tate_init ? (st.bezel ? (int)std::lround(320.0 * st.window_scale / 0.88)
                                              : 320 * st.window_scale)
                                  : 224 * st.window_scale;
-    const int init_w = tate_init ? 224 * st.window_scale
+    const int init_w = tate_init ? (st.bezel ? (int)std::lround(init_h * 16.0 / 9.0)
+                                             : 224 * st.window_scale)
                                  : (st.bezel ? (init_h * 16 / 9) : (320 * st.window_scale * 4 / 3));
     SDL_Window* win = SDL_CreateWindow("ReplicantLayerZero " RLZ_VERSION, init_w, init_h,
                                        SDL_WINDOW_RESIZABLE | (st.fullscreen ? RLZ_WINDOW_FULLSCREEN : 0));
@@ -750,8 +752,8 @@ int main(int argc, char** argv) {
         const bool tate = st.rotation == 90 || st.rotation == 270;
         // Tate keeps the bezel: BezelRenderer lays the cabinet art out as top/bottom strips.
         SDL_FRect dst{};
-        if (bezel.is_active(ow, oh, bcfg)) {
-            dst = bezel.compute_game_rect(ow, oh, bcfg);
+        if (bezel.is_active(ow, oh, bcfg, tate)) {
+            dst = bezel.compute_game_rect(ow, oh, bcfg, tate);
         } else {
             const float vw = tate ? (float)F3V_HEIGHT : (float)F3V_WIDTH;   // post-rotation game dimensions
             const float vh = tate ? (float)F3V_WIDTH : (float)F3V_HEIGHT;
@@ -766,10 +768,14 @@ int main(int argc, char** argv) {
             }
             dst = SDL_FRect{(w - dw) / 2, (h - dh) / 2, dw, dh};
         }
+        // Tate with the cabinet backdrop: the art goes UNDER the portrait screen, so the bezel
+        // pass runs before the game blit (landscape keeps its normal over-the-game pass).
+        const bool tate_bg = tate && bcfg.enabled;
+        if (tate_bg) { GameTelemetry tel0{}; bezel.render(ren, ow, oh, dst, tel0, bcfg, 0.0f, true); }
         rlz_draw_rot(ren, tex, dst, st.rotation);
 
         // Cabinet bezel, live control overlay and the host status strip
-        {
+        if (!tate_bg) {
             GameTelemetry tel_ui;
             { std::lock_guard<std::mutex> tl(tel_mu); tel_ui = tel_shared; }
             tel_ui.fps = (float)fps;
@@ -782,7 +788,7 @@ int main(int argc, char** argv) {
                 tel_ui.emu_ms = (float)(ph_emu.n ? ph_emu.sum / (double)ph_emu.n : 0.0);
             }
             const float time_s = (float)((double)(now - t_start) / 1e9);
-            bezel.render(ren, ow, oh, dst, tel_ui, bcfg, time_s);
+            bezel.render(ren, ow, oh, dst, tel_ui, bcfg, time_s, tate);
         }
 
         // SDL's debug font is 8 px: scale every overlay with the real output size so text is readable at any resolution.
