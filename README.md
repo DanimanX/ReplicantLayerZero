@@ -16,7 +16,9 @@ addresses once they have been measured clean against the interpreter.
 > own arcade board or a legally obtained dump) and supply it yourself. Nothing ROM-derived is stored
 > in this repository.
 
-![ReplicantLayerZero demo — gameplay and menu](assets/demo.gif)
+<p align="center">
+  <img src="assets/demo.gif" alt="ReplicantLayerZero demo — gameplay and menu" width="320">
+</p>
 
 ## Status
 
