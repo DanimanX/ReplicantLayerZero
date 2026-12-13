@@ -233,18 +233,22 @@ int main(int argc, char** argv) {
     }
 #endif
 
+    // --press KEY:from-to (frames); KEY = 5 coin, 1/2 start, u/d/l/r stick, z/x/c/v buttons.
+    // Scripted input for both --headless and the windowed loop (the latter keys presses to presented frames,
+    // which is how demo captures drive real gameplay).
+    struct Press { char k; int a, b; };
+    std::vector<Press> script_presses;
+    for (int j = 1; j + 1 < argc; j++) {
+        Press pr; if (std::strcmp(argv[j], "--press") == 0 && std::sscanf(argv[j + 1], "%c:%d-%d", &pr.k, &pr.a, &pr.b) == 3) script_presses.push_back(pr);
+    }
+
     // --headless N out.ppm [scale]: run N frames without a window, write the last frame (CI smoke test)
     for (int i = 1; i + 2 < argc; i++) {
         if (std::strcmp(argv[i], "--headless") != 0) continue;
         int n = std::atoi(argv[i + 1]);
         int sc = (i + 3 < argc && argv[i + 3][0] != '-') ? std::atoi(argv[i + 3]) : 1;
         if (sc < 1 || sc > 4) sc = 1;
-        // --press KEY:from-to (frames); KEY = 5 coin, 1/2 start, u/d/l/r stick, z/x/c/v buttons
-        struct Press { char k; int a, b; };
-        std::vector<Press> presses;
-        for (int j = 1; j + 1 < argc; j++) {
-            Press pr; if (std::strcmp(argv[j], "--press") == 0 && std::sscanf(argv[j + 1], "%c:%d-%d", &pr.k, &pr.a, &pr.b) == 3) presses.push_back(pr);
-        }
+        const std::vector<Press>& presses = script_presses;
         const char* wavpath = nullptr;
         for (int j = 1; j + 1 < argc; j++) if (std::strcmp(argv[j], "--wav") == 0) wavpath = argv[j + 1];
         std::vector<int16_t> wav; double aacc = 0;
@@ -657,6 +661,21 @@ int main(int argc, char** argv) {
             hold(in0, 12 + (int)pi, b(SDL_GAMEPAD_BUTTON_START) && !b(SDL_GAMEPAD_BUTTON_BACK) && !back_used[pi]);
             if (!menu && SDL_GetTicksNS() < coin_until[pi]) coin &= (uint8_t)~(0x10 << pi);
         }
+        // Scripted --press input (demo captures): keyed to presented frames (cap_n), applied after real input.
+        for (const auto& pr : script_presses) {
+            if (cap_n < pr.a || cap_n > pr.b) continue;
+            switch (pr.k) {
+            case '5': coin &= (uint8_t)~0x10; break;
+            case '1': in0 &= (uint16_t)~(1u << 12); break;
+            case '2': in0 &= (uint16_t)~(1u << 13); break;
+            case 'z': in0 &= (uint16_t)~(1u << 0); break;
+            case 'x': in0 &= (uint16_t)~(1u << 1); break;
+            case 'u': in1 &= (uint16_t)~(1u << 0); break;
+            case 'd': in1 &= (uint16_t)~(1u << 1); break;
+            case 'l': in1 &= (uint16_t)~(1u << 2); break;
+            case 'r': in1 &= (uint16_t)~(1u << 3); break;
+            }
+        }
         const uint8_t coin_live = (uint8_t)(coin & ~((!menu && ks[SDL_SCANCODE_5]) ? 0x10 : 0));
         in_a.store((uint32_t)in0 | ((uint32_t)in1 << 16));
         coin_a.store(coin_live);
@@ -721,22 +740,28 @@ int main(int argc, char** argv) {
         int ow = 0, oh = 0; SDL_GetCurrentRenderOutputSize(ren, &ow, &oh);
         if (ow <= 0 || oh <= 0) SDL_GetWindowSize(win, &ow, &oh);
         BezelConfig bcfg{ st.bezel, st.bezel_controls, st.bezel_status, st.scanlines };
+        // Tate mode: rotate the game screen 90/270 degrees clockwise. The cabinet bezel assumes a landscape
+        // 4:3 aperture, so it steps aside while the screen is rotated.
+        const bool tate = st.rotation == 90 || st.rotation == 270;
+        if (tate) bcfg.enabled = false;
         SDL_FRect dst{};
         if (bezel.is_active(ow, oh, bcfg)) {
             dst = bezel.compute_game_rect(ow, oh, bcfg);
         } else {
+            const float vw = tate ? (float)F3V_HEIGHT : (float)F3V_WIDTH;   // post-rotation game dimensions
+            const float vh = tate ? (float)F3V_WIDTH : (float)F3V_HEIGHT;
             float w = (float)ow, h = (float)oh;
-            float ar = st.aspect == 0 ? 4.0f / 3.0f : (float)(int)F3V_WIDTH / (float)(int)F3V_HEIGHT;
+            float ar = st.aspect == 0 ? 4.0f / 3.0f : vw / vh;
             if (st.aspect == 2) ar = w / h;               // stretch
             float dw = w, dh = w / ar;
             if (dh > h) { dh = h; dw = h * ar; }
             if (st.aspect == 1) {                          // integer scale
-                int k = (int)SDL_min(w / (float)(int)F3V_WIDTH, h / (float)(int)F3V_HEIGHT);
-                if (k >= 1) { dw = (float)((int)F3V_WIDTH * k); dh = (float)((int)F3V_HEIGHT * k); }
+                int k = (int)SDL_min(w / vw, h / vh);
+                if (k >= 1) { dw = vw * k; dh = vh * k; }
             }
             dst = SDL_FRect{(w - dw) / 2, (h - dh) / 2, dw, dh};
         }
-        SDL_RenderTexture(ren, tex, nullptr, &dst);
+        rlz_draw_rot(ren, tex, dst, st.rotation);
 
         // Cabinet bezel, live control overlay and the host status strip
         {
@@ -784,8 +809,8 @@ int main(int argc, char** argv) {
                     SDL_DestroySurface(sf);
                 }
             }
-            cap_n++;
         }
+        cap_n++;   // presented-frame counter: also the clock for windowed --press input
         if (const char* shot = std::getenv("RLZ_MENU_SHOT")) {   // dev aid: open the menu, save a BMP of the output, quit
             static int shot_frames = 0;
             if (++shot_frames == 90) menu = true;

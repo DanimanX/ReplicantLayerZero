@@ -6,7 +6,7 @@
 
 int MenuUI::item_count(int t) const {
     switch (t) {
-    case 0: return 6; // VIDEO: HD Textures, Internal Res, Aspect, Filter, Fullscreen, FPS
+    case 0: return 7; // VIDEO: HD Textures, Internal Res, Aspect, Filter, Fullscreen, FPS, Rotation
     case 1: return 3; // AUDIO: Audio Mode (Original/Remaster), Volume, Boost
     case 2: return 4; // BEZEL: 16:9 bezel, live controls, status strip, scanlines
     case 3: return 3; // SYSTEM: Save & Close, Reset Defaults, Quit
@@ -60,6 +60,7 @@ MenuAction MenuUI::handle_key(SDL_Keycode k, Settings& st) {
         else if (sel == 3) st.linear = !st.linear;
         else if (sel == 4) { st.fullscreen = !st.fullscreen; act.toggle_fullscreen = true; }
         else if (sel == 5) st.show_fps = !st.show_fps;
+        else if (sel == 6) st.rotation = ((st.rotation / 90 + step) % 4 + 4) % 4 * 90;   // 0 -> 90 -> 180 -> 270
     } else if (tab == 1) { // AUDIO
         if (sel == 0) st.audio_remaster = !st.audio_remaster;
         else if (sel == 1) st.volume = SDL_clamp(st.volume + (k == SDLK_RETURN ? 0 : step * 10), 0, 100);
@@ -147,7 +148,7 @@ void MenuUI::render(SDL_Renderer* ren, int ow, int oh, const Settings& st, const
     // Build item lines & help text for the active submenu tab
     static const char* const kAspects[] = { "4:3 original", "Integer", "Stretch" };
     static const char* const kScanlines[] = { "Off", "Subtle", "Strong" };
-    char lines[6][72];
+    char lines[7][72];
     const char* help = "";
     const int n = item_count(tab);
 
@@ -159,15 +160,17 @@ void MenuUI::render(SDL_Renderer* ren, int ow, int oh, const Settings& st, const
         std::snprintf(lines[3], 72, "Texture Filter    < %s >", st.linear ? "Bilinear" : "Nearest");
         std::snprintf(lines[4], 72, "Fullscreen        < %s >", st.fullscreen ? "On" : "Off");
         std::snprintf(lines[5], 72, "FPS Overlay       < %s >", st.show_fps ? "On" : "Off");
-        static const char* const kHelp[6] = {
+        std::snprintf(lines[6], 72, "Screen Rotation   < %d deg%s >", st.rotation, st.rotation == 90 || st.rotation == 270 ? " (tate)" : "");
+        static const char* const kHelp[7] = {
             "Real-time HD xBR upscaling (live toggle)",
             "Internal / HD scale multiplier (1x-4x)",
             "Screen aspect when 16:9 bezel is off",
             "Output texture sampling filter",
             "Toggle fullscreen display mode (F11)",
-            "Show live emulation FPS & renderer"
+            "Show live emulation FPS & renderer",
+            "Rotate the game screen clockwise for tate (vertical) displays"
         };
-        help = (sel >= 0 && sel < 6) ? kHelp[sel] : "Left/Right or Q/E (L1/R1) to switch tabs";
+        help = (sel >= 0 && sel < 7) ? kHelp[sel] : "Left/Right or Q/E (L1/R1) to switch tabs";
     } else if (tab == 1) {
         std::snprintf(lines[0], 72, "Audio Engine      < %s >", st.audio_remaster ? "REMASTER (HD DSP)" : "Original (Taito EN)");
         std::snprintf(lines[1], 72, "Master Volume     < %d%% >", st.volume);

@@ -9,6 +9,7 @@ struct Settings {
     int window_scale = 3;      // initial window height = 224 * window_scale (16:9 when bezel is on, 4:3 when off)
     int render_scale = 1;      // internal resolution multiplier 1..4
     int aspect = 0;            // 0 = 4:3, 1 = integer, 2 = stretch
+    int rotation = 0;          // clockwise screen rotation in degrees: 0, 90, 180, 270 (90/270 = tate mode)
     bool linear = false;
     bool show_fps = false;
     bool fullscreen = false;
@@ -41,6 +42,7 @@ struct Settings {
             else if (k == "window_scale") window_scale = std::atoi(v);
             else if (k == "render_scale") render_scale = std::atoi(v);
             else if (k == "aspect") aspect = std::atoi(v);
+            else if (k == "rotation") rotation = std::atoi(v);
             else if (k == "linear") linear = std::atoi(v) != 0;
             else if (k == "show_fps") show_fps = std::atoi(v) != 0;
             else if (k == "volume") volume = std::atoi(v);
@@ -60,6 +62,7 @@ struct Settings {
         if (volume < 0 || volume > 100) volume = 100;
         if (boost_db < 0 || boost_db > 24) boost_db = 18;
         if (aspect < 0 || aspect > 2) aspect = 0;
+        rotation = ((rotation / 90) % 4 + 4) % 4 * 90;   // snap to 0/90/180/270
         if (scanlines < 0 || scanlines > 2) scanlines = 0;
     }
 
@@ -71,11 +74,11 @@ struct Settings {
             "rom=%s\nwindow_scale=%d\nrender_scale=%d\naspect=%d\nlinear=%d\n"
             "show_fps=%d\nfullscreen=%d\nvolume=%d\nboost_db=%d\n"
             "audio_remaster=%d\nhd_textures=%d\nbezel=%d\nbezel_controls=%d\n"
-            "bezel_status=%d\nscanlines=%d\nrenderer=%s\n",
+            "bezel_status=%d\nscanlines=%d\nrenderer=%s\nrotation=%d\n",
             rom.c_str(), window_scale, render_scale, aspect, linear,
             show_fps, fullscreen, volume, boost_db,
             audio_remaster, hd_textures, bezel, bezel_controls,
-            bezel_status, scanlines, renderer.c_str());
+            bezel_status, scanlines, renderer.c_str(), rotation);
         std::fclose(f);
     }
 };

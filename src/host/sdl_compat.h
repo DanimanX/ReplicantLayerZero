@@ -20,6 +20,21 @@ static inline SDL_AudioStream* rlz_audio_open(int hz) {
 }
 static inline SDL_Surface* rlz_convert_surface(SDL_Surface* s, SDL_PixelFormat format) { return SDL_ConvertSurface(s, format); }
 #define SDL_ConvertSurface(s, f) rlz_convert_surface(s, f)
+// Draw a texture rotated clockwise by deg (0/90/180/270) into dst, the final on-screen rect (for 90/270 the caller
+// passes the already-swapped portrait rect). Used by the tate (vertical screen) mode.
+static inline void rlz_draw_rot(SDL_Renderer* r, SDL_Texture* t, const SDL_FRect& dd, int deg) {
+    deg = ((deg % 360) + 360) % 360;
+    if (!deg) { SDL_FRect d = dd; SDL_RenderTexture(r, t, nullptr, &d); return; }
+    static const float su[4] = {0, 1, 1, 0}, sv[4] = {0, 0, 1, 1};
+    float du[4], dv[4];
+    if (deg == 90)       { for (int i = 0; i < 4; i++) { du[i] = 1 - sv[i]; dv[i] = su[i]; } }  // top edge -> right edge
+    else if (deg == 180) { for (int i = 0; i < 4; i++) { du[i] = 1 - su[i]; dv[i] = 1 - sv[i]; } }
+    else                 { for (int i = 0; i < 4; i++) { du[i] = sv[i]; dv[i] = 1 - su[i]; } }  // 270 cw
+    SDL_Vertex v[4];
+    const SDL_FColor c{1.0f, 1.0f, 1.0f, 1.0f};
+    for (int i = 0; i < 4; i++) v[i] = SDL_Vertex{{dd.x + du[i] * dd.w, dd.y + dv[i] * dd.h}, c, {su[i], sv[i]}};
+    SDL_RenderGeometry(r, t, v, 4, nullptr, 0);
+}
 // Menu / pause: stop the device so the queued audio is kept instead of playing out and underrunning.
 static inline void rlz_audio_pause(SDL_AudioStream* s, bool pause) {
     if (pause) SDL_PauseAudioStreamDevice(s); else SDL_ResumeAudioStreamDevice(s);
@@ -32,6 +47,7 @@ static inline void rlz_audio_pause(SDL_AudioStream* s, bool pause) {
 #endif
 #include <cstdarg>
 #include <dlfcn.h>
+#include <cmath>
 #include <cstdio>
 #include <chrono>
 #include <cstring>
@@ -157,6 +173,17 @@ static inline int SDL_SetRenderScale(SDL_Renderer* r, float x, float y) { return
 static inline int SDL_RenderTexture(SDL_Renderer* r, SDL_Texture* t, const SDL_FRect* src, const SDL_FRect* dst) {
     (void)src;
     return SDL_RenderCopyF(r, t, nullptr, dst);
+}
+// SDL2 twin of rlz_draw_rot (defined in the SDL3 branch above): SDL_RenderCopyEx takes a counter-clockwise angle.
+static inline void rlz_draw_rot(SDL_Renderer* r, SDL_Texture* t, const SDL_FRect& dd, int deg) {
+    deg = ((deg % 360) + 360) % 360;
+    if (!deg) { SDL_RenderCopyF(r, t, nullptr, &dd); return; }
+    int tw = 0, th = 0;
+    SDL_QueryTexture(t, nullptr, &tw, &th);
+    SDL_Rect sr{0, 0, tw, th}, dr{(int)std::lround(dd.x), (int)std::lround(dd.y),
+                                  (int)std::lround(dd.w), (int)std::lround(dd.h)};
+    SDL_Point center{(int)std::lround(dd.x + dd.w * 0.5), (int)std::lround(dd.y + dd.h * 0.5)};
+    SDL_RenderCopyEx(r, t, &sr, &dr, (double)(360 - deg), &center, SDL_FLIP_NONE);
 }
 static inline void SDL_RenderDebugText(SDL_Renderer* r, float x, float y, const char* s) {
     static std::vector<SDL_FRect> rects;
