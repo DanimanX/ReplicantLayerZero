@@ -2,6 +2,8 @@
 
 ![ReplicantLayerZero](assets/banner.jpg)
 
+![ReplicantLayerZero demo — gameplay and menu](assets/demo.gif)
+
 A native recompilation of **RayForce** (Taito, 1994 — Taito F3 hardware, MAME `gunlock`) for
 desktop and handhelds, in the spirit of [Symphony68k](https://github.com/DanimanX/Symphony68k)
 (Bubble Bobble II) and [ReplicantGaiden](https://github.com/DanimanX/ReplicantGaiden) (Gaiden Game).
