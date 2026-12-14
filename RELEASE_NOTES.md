@@ -1,3 +1,12 @@
+## ReplicantLayerZero 0.3.1 — tate-mode demo GIF and 0.3 packaging refresh
+
+- **Demo GIF**: `assets/demo-coin-play.gif` re-recorded at 960x540 in the default tate orientation
+  (90 degrees, portrait game screen centered on the widescreen cabinet backdrop), matching the
+  cabinet bezel layout used before. The HIGH SCORE module stays at the top left, and the capture
+  shows the title/attract sequence plus Area 1 gameplay from the real game.
+- **Release refresh**: republishes the 0.3 build artifacts for all platforms with the corrected GIF
+  and README alt text.
+
 ## ReplicantLayerZero 0.3 — HIGH SCORE bezel module and live RayForce HUD
 
 - **HIGH SCORE module**: the left cabinet panel now carries a dedicated `HIGH SCORE` plate at the top,
