@@ -180,7 +180,7 @@ static inline void rlz_draw_rot(SDL_Renderer* r, SDL_Texture* t, const SDL_FRect
     deg = ((deg % 360) + 360) % 360;
     if (!deg) { SDL_RenderCopyF(r, t, nullptr, &dd); return; }
     int tw = 0, th = 0;
-    SDL_QueryTexture(t, nullptr, &tw, &th);
+    SDL_QueryTexture(t, nullptr, nullptr, &tw, &th);   // SDL2: format + access pointers
     SDL_Rect sr{0, 0, tw, th}, dr{(int)std::lround(dd.x), (int)std::lround(dd.y),
                                   (int)std::lround(dd.w), (int)std::lround(dd.h)};
     SDL_Point center{(int)std::lround(dd.x + dd.w * 0.5), (int)std::lround(dd.y + dd.h * 0.5)};
