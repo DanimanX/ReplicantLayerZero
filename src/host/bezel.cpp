@@ -59,6 +59,17 @@ float BezelRenderer::hud_plate_height(float panel_w, float panel_h) {
     return std::clamp(std::min(panel_h * 0.305f, panel_w * 1.45f), 110.0f, panel_h * 0.34f);
 }
 
+// Shared formula so the free-function panel baker and the renderer agree on the reserved strip.
+static float hiscore_plate_height_for(float panel_w, float panel_h) {
+    // Compact high-score plate above the left panel's control deck. It matches the control deck
+    // width and grows with the panel so the digits stay readable on handhelds.
+    return std::clamp(std::min(panel_h * 0.115f, panel_w * 0.62f), 44.0f, panel_h * 0.14f);
+}
+
+float BezelRenderer::hiscore_plate_height(float panel_w, float panel_h) {
+    return hiscore_plate_height_for(panel_w, panel_h);
+}
+
 static inline int bezel_rim_width(int panel_w) {
     return std::clamp((int)std::lround((double)panel_w * 0.055), 6, 12);
 }
@@ -398,8 +409,14 @@ static void build_panel_texture(const std::vector<uint32_t>& src, int sw, int sh
     const int art_x0 = left ? 0 : rim;
     const int art_w = std::max(1, dw - rim);
 
-    // Available vertical slot for the artwork.
-    const int margin_top = has_hud ? (int)std::ceil((float)dh * 0.012f + hud_h + 6.0f) : 8;
+    // Available vertical slot for the artwork. The left panel always carries the high-score
+    // module at the top; the control deck follows below it when the live overlay is enabled.
+    int margin_top = 8;
+    if (has_hud || left) {
+        const float top_pad = (float)dh * 0.012f;
+        const float hs_h = left ? hiscore_plate_height_for((float)dw, (float)dh) + 6.0f : 0.0f;
+        margin_top = (int)std::ceil(top_pad + hs_h + (has_hud ? hud_h + 6.0f : 0.0f));
+    }
     const int margin_bot = 6;
     const int avail_y0 = std::clamp(margin_top, 0, dh - 1);
     const int avail_y1 = std::clamp(dh - margin_bot, avail_y0 + 1, dh);
@@ -573,22 +590,24 @@ void BezelRenderer::draw_controls(SDL_Renderer* ren, const SDL_FRect& panel,
     const float by = panel.y + panel.h * 0.012f;
     const float pad = std::max(4.0f, bw * 0.045f);
     const float ts = std::max(1.0f, std::floor((bw - 2.0f * pad) / (8.0f * 11.5f)));
+    const float hiscore_h = hiscore_plate_height(panel.w, panel.h);
+    const float plate_y = by + hiscore_h + 6.0f;
 
-    draw_hud_plate(ren, bx, by, bw, bh, 68, 232, 140);
+    draw_hud_plate(ren, bx, plate_y, bw, bh, 68, 232, 140);
 
     // Header title + live activity LED
     const float hdr_h = std::max(14.0f, std::min(22.0f, bh * 0.115f));
-    draw_text_shadow(ren, bx + pad, by + 2.0f + (hdr_h - 8.0f * ts) * 0.5f, ts, 185, 255, 210, "P1 CONTROLS");
+    draw_text_shadow(ren, bx + pad, plate_y + 2.0f + (hdr_h - 8.0f * ts) * 0.5f, ts, 185, 255, 210, "P1 CONTROLS");
     const bool any_in = tel.up || tel.down || tel.left || tel.right ||
                         tel.btn1 || tel.btn2 || tel.btn3 || tel.btn4 || tel.start || tel.coin;
     const float led_x = bx + bw - pad - 3.5f;
-    const float led_y = by + 2.0f + hdr_h * 0.5f;
+    const float led_y = plate_y + 2.0f + hdr_h * 0.5f;
     if (any_in) fill_disc(ren, led_x, led_y, 5.0f, 70, 255, 150, 70);
     fill_disc(ren, led_x, led_y, 2.5f, any_in ? 110 : 35, any_in ? 255 : 95, any_in ? 170 : 65, 255);
 
     // 8-way arcade joystick gate
     const float jcx = bx + bw * 0.50f;
-    const float jcy = by + bh * 0.37f;
+    const float jcy = plate_y + bh * 0.37f;
     const float jr = std::min(bw * 0.19f, bh * 0.145f);
 
     // Recessed dust-washer well + double metallic gate ring
@@ -644,7 +663,7 @@ void BezelRenderer::draw_controls(SDL_Renderer* ren, const SDL_FRect& panel,
     fill_disc(ren, sx - ball_r * 0.30f, sy - ball_r * 0.32f, std::max(1.5f, ball_r * 0.28f), 235, 255, 245, 235);
 
     // Four concave Japanese-arcade-colored pushbuttons (Z, X, C, V)
-    const float row_y = by + bh * 0.675f;
+    const float row_y = plate_y + bh * 0.675f;
     const float br = std::min(bw * 0.095f, bh * 0.075f);
     const bool on[4] = {tel.btn1, tel.btn2, tel.btn3, tel.btn4};
     const char* lbl[4] = {"Z", "X", "C", "V"};
@@ -679,7 +698,7 @@ void BezelRenderer::draw_controls(SDL_Renderer* ren, const SDL_FRect& panel,
     // Illuminated START / COIN arcade service buttons at bottom of the plate
     const float glow = 0.55f + 0.45f * std::sin(time_s * 5.0f);
     const float btn_h = std::max(15.0f, bh * 0.115f);
-    const float btn_y = by + bh - pad - btn_h - 1.0f;
+    const float btn_y = plate_y + bh - pad - btn_h - 1.0f;
     const float gap = 5.0f;
     const float btn_w = (bw - 2.0f * pad - gap) * 0.5f;
 
@@ -707,6 +726,51 @@ void BezelRenderer::draw_controls(SDL_Renderer* ren, const SDL_FRect& panel,
     };
     draw_service_btn(bx + pad, "START", tel.start, 80, 245, 145);
     draw_service_btn(bx + pad + btn_w + gap, "COIN", tel.coin, 255, 205, 70);
+}
+
+// High-score module at the top of the left panel, above the P1 control deck. Shows the high score
+// with the same arcade-LED styling as the right-panel scoreboard.
+void BezelRenderer::draw_hiscore(SDL_Renderer* ren, const SDL_FRect& panel,
+                                 const GameTelemetry& tel) const {
+    const float rim = (float)bezel_rim_width((int)std::lround(panel.w));
+    const float usable_w = std::max(40.0f, panel.w - rim);
+    const float bw = usable_w - 8.0f;
+    const float bh = hiscore_plate_height(panel.w, panel.h);
+    const float bx = panel.x + (usable_w - bw) * 0.5f;
+    const float by = panel.y + panel.h * 0.012f;
+    const float pad = std::max(4.0f, bw * 0.045f);
+
+    draw_hud_plate(ren, bx, by, bw, bh, 255, 120, 200);
+
+    // The plate is narrow in landscape but wide over the tate cabinet backdrop, so the header
+    // band and both text scales grow with the plate instead of using landscape-only caps.
+    const float hdr_h = std::max(14.0f, std::min(bh * 0.30f, std::max(14.0f, bh - 2.0f * pad - 8.0f)));
+    const float ts_fit_w = std::max(1.0f, std::floor((bw - 2.0f * pad) / (8.0f * 10.5f)));
+    const float ts_sm = std::max(1.0f, std::min(ts_fit_w, std::floor(hdr_h / 8.0f)));
+    const float ts_val = std::max(1.0f, std::floor((bw - 2.0f * pad - 8.0f) / (8.0f * 7.5f)));
+
+    // Header title
+    draw_text_shadow(ren, bx + pad, by + 2.0f + (hdr_h - 8.0f * ts_sm) * 0.5f,
+                     ts_sm, 255, 215, 238, "HIGH SCORE");
+
+    // Recessed LED trough with right-aligned big digits; prefer width-fitted digits but shrink
+    // them if a very short panel leaves less vertical room than the width-based scale needs.
+    const float box_y = by + 2.0f + hdr_h + 2.0f;
+    float box_h = std::max(8.0f, by + bh - pad - box_y);
+    float vscale = ts_val;
+    if (8.0f * vscale + 4.0f > box_h) {
+        vscale = std::max(1.0f, std::floor((box_h - 4.0f) / 8.0f));
+    }
+    box_h = std::max(8.0f * vscale + 4.0f, box_h);
+    if (box_h > by + bh - 2.0f - box_y) box_h = std::max(8.0f * vscale + 4.0f, by + bh - 2.0f - box_y);
+    fill_rect(ren, bx + pad, box_y, bw - 2.0f * pad, box_h, 4, 8, 13, 220);
+    draw_rect_outline(ren, bx + pad, box_y, bw - 2.0f * pad, box_h, 255, 120, 200, 65);
+
+    char text[64];
+    std::snprintf(text, sizeof text, "%llu", tel.hiscore % 10000000ull);
+    const float vw = 8.0f * vscale * (float)std::strlen(text);
+    const float vy = box_y + (box_h - 8.0f * vscale) * 0.5f;
+    draw_text_shadow(ren, bx + bw - pad - 4.0f - vw, vy, vscale, 255, 215, 238, text);
 }
 
 // Arcade scoreboard and host telemetry on the right panel: 1UP, HIGH, visual LIVES orbs, ROUND badge,
@@ -790,11 +854,11 @@ void BezelRenderer::draw_stats(SDL_Renderer* ren, const SDL_FRect& panel,
         draw_text_shadow(ren, bx + bw - pad - vw, row1_y + (row_h - 8.0f * ts_sm) * 0.5f, ts_sm, 110, 125, 135, "0");
     }
 
-    // ROUND row with highlighted arcade gold badge
+    // AREA row with highlighted arcade gold badge
     const float row2_y = row1_y + row_h + 1.0f;
-    draw_text_shadow(ren, bx + pad, row2_y + (row_h - 8.0f * ts_sm) * 0.5f, ts_sm, 185, 205, 215, "ROUND");
-    if (tel.playing)
-        std::snprintf(text, sizeof text, "%c-%d", (char)('A' + std::min(tel.world, 25)), tel.round_in_world);
+    draw_text_shadow(ren, bx + pad, row2_y + (row_h - 8.0f * ts_sm) * 0.5f, ts_sm, 185, 205, 215, "AREA");
+    if (tel.playing && tel.round > 0)
+        std::snprintf(text, sizeof text, "%d", tel.round);
     else
         std::snprintf(text, sizeof text, "--");
     const float rw = 8.0f * ts_sm * (float)std::strlen(text) + 8.0f;
@@ -875,6 +939,10 @@ void BezelRenderer::render(SDL_Renderer* ren, int out_w, int out_h,
             const SDL_FRect full{0, 0, (float)out_w, (float)out_h};
             SDL_RenderTexture(ren, cab_tex_, nullptr, &full);
         }
+        // The left side of the widescreen cabinet backdrop carries the high-score module in
+        // tate too, so the high score stays visible in the default orientation.
+        const SDL_FRect left{0, 0, game_rect.x, (float)out_h};
+        draw_hiscore(ren, left, tel);
         draw_scanlines(ren, game_rect, cfg.scanlines);
         draw_crt_frame(ren, game_rect);
         return;
@@ -891,6 +959,7 @@ void BezelRenderer::render(SDL_Renderer* ren, int out_w, int out_h,
     if (left_art_)  SDL_RenderTexture(ren, left_art_, nullptr, &left);
     if (right_art_) SDL_RenderTexture(ren, right_art_, nullptr, &right);
 
+    draw_hiscore(ren, left, tel);
     if (cfg.anim_controls) draw_controls(ren, left, tel, time_s);
     if (cfg.status_strip)  draw_stats(ren, right, tel, time_s);
 

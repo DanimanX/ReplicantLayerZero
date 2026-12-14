@@ -60,10 +60,14 @@ private:
     bool cab_tried_ = false;
 
     static float hud_plate_height(float panel_w, float panel_h);
+    static float hiscore_plate_height(float panel_w, float panel_h);
     void ensure_textures(SDL_Renderer* ren, int panel_w, int panel_h,
                          bool left_hud, bool right_hud);
     void bake_side_art(std::vector<uint32_t>& px, int w, int h, bool left) const;
     void draw_crt_frame(SDL_Renderer* ren, const SDL_FRect& game) const;
+    // High score readout at the top of the left panel, above the control deck.
+    void draw_hiscore(SDL_Renderer* ren, const SDL_FRect& panel,
+                      const GameTelemetry& tel) const;
     void draw_controls(SDL_Renderer* ren, const SDL_FRect& panel,
                        const GameTelemetry& tel, float time_s) const;
     // Score / high score / lives / round and the host status, on the right panel.

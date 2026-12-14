@@ -6,17 +6,17 @@
 // already knows (fps, frame time, audio queue, native-call counters) and the game state
 // read from work RAM.
 //
-// The game-state offsets come from the decompilation and were confirmed against a
-// running ROM by comparing them with the game's own on-screen HUD (see README):
-//   A5+0x230/+0x234  player 1/2 score, a binary long in units of 10 points, so the
-//                    displayed score is the RAM value * 10 (0x148 -> "3280").
-//   A5+0x220         high score, same units (the ROM's defaults are 3000, 2500, ...,
-//                    shown as "30000", "25000", ...).
-//   A5+0x272/+0x273  player 1/2 lives (one small dragon per life on screen).
-//   A5+0x104         round number 1..N: (round-1)/6 is the world (A, B, ...) and
-//                    (round-1)%6+1 the round inside it, which is the "ROUND A-1" text.
-//   A5-0x326B        game mode: 2 while a game is being played.
-// A5 is 0x408000 in this game, so all of the above live at 0x408000-relative addresses.
+// The game-state offsets come from the gunlock decompilation (A5 = 0x408000) and
+// were confirmed against a running ROM and its work-RAM dumps:
+//   A5-0x5D16  0x4022EA  player 1 score, 8-digit packed BCD (4 bytes)
+//   A5-0x5D12  0x4022EE  player 2 score, same format
+//   A5-0x5D06  0x4022FA  high score, same format (ROM default 0x01000000 -> 1000000)
+//   A5-0x34EC  0x404B14  P1 player struct; +0x80 (0x404B94) = lives word,
+//                        +0x82 (0x404B96) = level byte, 0-based ("LEVEL 1" = 0)
+//   A5-0x5D1A  0x4022E6  P1 active flag (nonzero once a game has started)
+//   A5-0x5D18  0x4022E8  P2 active flag
+// Work RAM is mapped at 0x400000..0x43FFFF in the machine, so the wram[] indices
+// below are the absolute addresses with 0x400000 subtracted.
 struct GameTelemetry {
     // Live controls, true = pressed (derived from the active-low input words).
     bool up = false, down = false, left = false, right = false;
@@ -36,32 +36,34 @@ struct GameTelemetry {
     unsigned long long frame = 0;
 
     // Game state (work RAM).
-    unsigned long long score = 0;       // player 1, already *10 (the on-screen value)
-    unsigned long long hiscore = 0;     // *10 like the score
+    unsigned long long score = 0;       // player 1, on-screen value
+    unsigned long long hiscore = 0;     // on-screen value
     int lives = 0;                      // player 1
-    int round = 0;                      // 1-based round number, 0 = not in a game
+    int round = 0;                      // 1-based area/level number, 0 = not in a game
     int world = 0;                      // 0 = A, 1 = B, ...
     int round_in_world = 0;             // 1..6
     bool playing = false;
 
     void update_game_state(const uint8_t* wram) {
-        auto be32 = [&](size_t o) {
-            return ((uint32_t)wram[o] << 24) | ((uint32_t)wram[o + 1] << 16)
-                 | ((uint32_t)wram[o + 2] << 8) | wram[o + 3];
+        auto bcd32 = [&](size_t o) {
+            unsigned long long v = 0;
+            for (size_t i = 0; i < 4; ++i) {
+                const unsigned hi = wram[o + i] >> 4, lo = wram[o + i] & 0x0F;
+                if (hi > 9 || lo > 9) return 0ull;           // not BCD yet (uninitialised)
+                v = v * 100ull + (unsigned long long)(hi * 10 + lo);
+            }
+            return v;
         };
         auto be16 = [&](size_t o) { return (unsigned)(wram[o] << 8 | wram[o + 1]); };
-        score = (unsigned long long)be32(0x8230) * 10ull;   // A5+0x230
-        hiscore = (unsigned long long)be32(0x8220) * 10ull; // A5+0x220
-        lives = wram[0x8272];                                // A5+0x272
-        const unsigned raw = be16(0x8104);                   // A5+0x104
-        playing = wram[0x4D95] == 2;                         // A5-0x326B game mode
-        /* A5+0x104 is 1-based, but it sits at 0 while the entrance room is being shown (the stage script
-           has not chosen the round yet), and the game still displays "ROUND A-1" then. */
-        const unsigned r = raw ? raw : 1u;
-        round = (int)r;
-        world = (int)((r - 1u) / 6u);
-        round_in_world = (int)((r - 1u) % 6u) + 1;
-        if (score > hiscore) hiscore = score;                 // the ROM updates it a frame later
+        score = bcd32(0x22EA);                               // A5-0x5D16
+        hiscore = bcd32(0x22FA);                             // A5-0x5D06
+        lives = (int)be16(0x4B94);                           // A4+0x80 (A4 = A5-0x34EC)
+        const unsigned level = (unsigned)wram[0x4B96];       // A4+0x82, 0-based
+        playing = wram[0x22E6] != 0 || wram[0x22E8] != 0;    // P1 / P2 active flags
+        round = (int)level + 1;
+        world = (int)((unsigned)(round - 1) / 6u);
+        round_in_world = (int)((unsigned)(round - 1) % 6u) + 1;
+        if (score > hiscore) hiscore = score;                // the ROM updates it a frame later
     }
 
     void update_inputs(uint16_t in0, uint16_t in1, uint8_t coin_pins) {

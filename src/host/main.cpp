@@ -177,7 +177,7 @@ int main(int argc, char** argv) {
         tel.right = true; tel.up = true; tel.btn1 = true; tel.coin = true;
         tel.fps = 58.9f; tel.render_scale = 2; tel.hd_textures = true; tel.native_active = true; tel.native_calls = 184233;
         tel.frame = 3600;
-        tel.score = 24850; tel.hiscore = 30000; tel.lives = 3; tel.playing = true; tel.world = 0; tel.round_in_world = 3;
+        tel.score = 24850; tel.hiscore = 30000; tel.lives = 3; tel.playing = true; tel.round = 3; tel.world = 0; tel.round_in_world = 3;
         SDL_SetRenderDrawColor(pr, 4, 8, 18, 255); SDL_RenderClear(pr);
         SDL_FRect gr = bz.compute_game_rect(1280, 720, bcfg);
         SDL_SetRenderDrawColor(pr, 8, 16, 36, 255); SDL_RenderFillRect(pr, &gr);
@@ -768,28 +768,26 @@ int main(int argc, char** argv) {
             }
             dst = SDL_FRect{(w - dw) / 2, (h - dh) / 2, dw, dh};
         }
+        GameTelemetry tel_ui;
+        { std::lock_guard<std::mutex> tl(tel_mu); tel_ui = tel_shared; }
+        tel_ui.fps = (float)fps;
+        tel_ui.render_scale = st.render_scale;
+        tel_ui.hd_textures = st.hd_textures;
+        tel_ui.render_ms = (float)avideo->last_render_ms();
+        {
+            std::lock_guard<std::mutex> sl(smu);
+            tel_ui.audio_ms = (float)(as.n ? as.sum_ms / (double)as.n : 0.0);
+            tel_ui.emu_ms = (float)(ph_emu.n ? ph_emu.sum / (double)ph_emu.n : 0.0);
+        }
+        const float time_s = (float)((double)(now - t_start) / 1e9);
         // Tate with the cabinet backdrop: the art goes UNDER the portrait screen, so the bezel
         // pass runs before the game blit (landscape keeps its normal over-the-game pass).
         const bool tate_bg = tate && bcfg.enabled;
-        if (tate_bg) { GameTelemetry tel0{}; bezel.render(ren, ow, oh, dst, tel0, bcfg, 0.0f, true); }
+        if (tate_bg) bezel.render(ren, ow, oh, dst, tel_ui, bcfg, time_s, true);
         rlz_draw_rot(ren, tex, dst, st.rotation);
 
         // Cabinet bezel, live control overlay and the host status strip
-        if (!tate_bg) {
-            GameTelemetry tel_ui;
-            { std::lock_guard<std::mutex> tl(tel_mu); tel_ui = tel_shared; }
-            tel_ui.fps = (float)fps;
-            tel_ui.render_scale = st.render_scale;
-            tel_ui.hd_textures = st.hd_textures;
-            tel_ui.render_ms = (float)avideo->last_render_ms();
-            {
-                std::lock_guard<std::mutex> sl(smu);
-                tel_ui.audio_ms = (float)(as.n ? as.sum_ms / (double)as.n : 0.0);
-                tel_ui.emu_ms = (float)(ph_emu.n ? ph_emu.sum / (double)ph_emu.n : 0.0);
-            }
-            const float time_s = (float)((double)(now - t_start) / 1e9);
-            bezel.render(ren, ow, oh, dst, tel_ui, bcfg, time_s, tate);
-        }
+        if (!tate_bg) bezel.render(ren, ow, oh, dst, tel_ui, bcfg, time_s, tate);
 
         // SDL's debug font is 8 px: scale every overlay with the real output size so text is readable at any resolution.
         const float ts = (float)SDL_max(1, oh / 360);

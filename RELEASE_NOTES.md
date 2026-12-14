@@ -1,3 +1,15 @@
+## ReplicantLayerZero 0.3 — HIGH SCORE bezel module and live RayForce HUD
+
+- **HIGH SCORE module**: the left cabinet panel now carries a dedicated `HIGH SCORE` plate at the top,
+  above the `P1 CONTROLS` deck, in both landscape and tate (cabinet backdrop) orientations. The
+  control deck and the side artwork are laid out below it so nothing overlaps.
+- **Working telemetry**: score, high score, lives, area/level and game-active state are now read from
+  the actual RayForce companion offsets in the gunlock decompilation (BCD scores at `A5-0x5D16`/
+  `A5-0x5D12`, high score at `A5-0x5D06`, lives at `A4+0x80`, level at `A4+0x82`, P1/P2 active flags
+  at `A5-0x5D1A`/`A5-0x5D18`), replacing the earlier generic offsets.
+- **Demo GIF**: regenerated at 960x540 from the real game with the new bezel module, title/attract
+  sequence and Area 1 gameplay.
+
 ## ReplicantLayerZero 0.0 — first public release (RayForce native recompilation host)
 
 - **Target**: RayForce (Taito F3, 1994), MAME `gunlock` ROM set. ROM supplied by the user, never
