@@ -65,7 +65,7 @@ private:
                          bool left_hud, bool right_hud);
     void bake_side_art(std::vector<uint32_t>& px, int w, int h, bool left) const;
     void draw_crt_frame(SDL_Renderer* ren, const SDL_FRect& game) const;
-    // High score readout at the top of the left panel, above the control deck.
+    // Player 1 score readout at the top of the left panel, above the control deck.
     void draw_hiscore(SDL_Renderer* ren, const SDL_FRect& panel,
                       const GameTelemetry& tel) const;
     void draw_controls(SDL_Renderer* ren, const SDL_FRect& panel,

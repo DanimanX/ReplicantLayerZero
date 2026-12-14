@@ -728,8 +728,8 @@ void BezelRenderer::draw_controls(SDL_Renderer* ren, const SDL_FRect& panel,
     draw_service_btn(bx + pad + btn_w + gap, "COIN", tel.coin, 255, 205, 70);
 }
 
-// High-score module at the top of the left panel, above the P1 control deck. Shows the high score
-// with the same arcade-LED styling as the right-panel scoreboard.
+// Player 1 score module at the top of the left panel, above the P1 control deck. Shows the live
+// 1UP score with the same arcade-LED styling as the right-panel scoreboard.
 void BezelRenderer::draw_hiscore(SDL_Renderer* ren, const SDL_FRect& panel,
                                  const GameTelemetry& tel) const {
     const float rim = (float)bezel_rim_width((int)std::lround(panel.w));
@@ -751,7 +751,7 @@ void BezelRenderer::draw_hiscore(SDL_Renderer* ren, const SDL_FRect& panel,
 
     // Header title
     draw_text_shadow(ren, bx + pad, by + 2.0f + (hdr_h - 8.0f * ts_sm) * 0.5f,
-                     ts_sm, 255, 215, 238, "HIGH SCORE");
+                     ts_sm, 255, 215, 238, "1UP SCORE");
 
     // Recessed LED trough with right-aligned big digits; prefer width-fitted digits but shrink
     // them if a very short panel leaves less vertical room than the width-based scale needs.
@@ -767,7 +767,7 @@ void BezelRenderer::draw_hiscore(SDL_Renderer* ren, const SDL_FRect& panel,
     draw_rect_outline(ren, bx + pad, box_y, bw - 2.0f * pad, box_h, 255, 120, 200, 65);
 
     char text[64];
-    std::snprintf(text, sizeof text, "%llu", tel.hiscore % 10000000ull);
+    std::snprintf(text, sizeof text, "%llu", tel.score % 10000000ull);
     const float vw = 8.0f * vscale * (float)std::strlen(text);
     const float vy = box_y + (box_h - 8.0f * vscale) * 0.5f;
     draw_text_shadow(ren, bx + bw - pad - 4.0f - vw, vy, vscale, 255, 215, 238, text);
@@ -939,9 +939,11 @@ void BezelRenderer::render(SDL_Renderer* ren, int out_w, int out_h,
             const SDL_FRect full{0, 0, (float)out_w, (float)out_h};
             SDL_RenderTexture(ren, cab_tex_, nullptr, &full);
         }
-        // The left side of the widescreen cabinet backdrop carries the high-score module in
-        // tate too, so the high score stays visible in the default orientation.
-        const SDL_FRect left{0, 0, game_rect.x, (float)out_h};
+        // The left side of the widescreen cabinet backdrop carries the player-score module in
+        // tate too. The cabinet artwork's left panel ends well before the portrait aperture, so
+        // keep the plate within that artwork panel instead of letting it run into the gap/game.
+        const float cab_left_w = (float)out_w * (398.0f / 1344.0f);
+        const SDL_FRect left{0, 0, std::min(game_rect.x, cab_left_w), (float)out_h};
         draw_hiscore(ren, left, tel);
         draw_scanlines(ren, game_rect, cfg.scanlines);
         draw_crt_frame(ren, game_rect);

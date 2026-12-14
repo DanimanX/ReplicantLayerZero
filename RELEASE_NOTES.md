@@ -2,16 +2,17 @@
 
 - **Demo GIF**: `assets/demo-coin-play.gif` re-recorded at 960x540 in the default tate orientation
   (90 degrees, portrait game screen centered on the widescreen cabinet backdrop), matching the
-  cabinet bezel layout used before. The HIGH SCORE module stays at the top left, and the capture
+  cabinet bezel layout used before. The 1UP SCORE module (player 1 score) stays at the top left inside the cabinet artwork panel, and the capture
   shows the title/attract sequence plus Area 1 gameplay from the real game.
 - **Release refresh**: republishes the 0.3 build artifacts for all platforms with the corrected GIF
   and README alt text.
 
 ## ReplicantLayerZero 0.3 — HIGH SCORE bezel module and live RayForce HUD
 
-- **HIGH SCORE module**: the left cabinet panel now carries a dedicated `HIGH SCORE` plate at the top,
-  above the `P1 CONTROLS` deck, in both landscape and tate (cabinet backdrop) orientations. The
-  control deck and the side artwork are laid out below it so nothing overlaps.
+- **1UP SCORE module**: the left cabinet panel carries a dedicated `1UP SCORE` plate at the top
+  with player 1's score, above the `P1 CONTROLS` deck, in both landscape and tate (cabinet backdrop)
+  orientations. In tate the plate stays inside the cabinet artwork's left panel. The control deck and
+  the side artwork are laid out below it so nothing overlaps.
 - **Working telemetry**: score, high score, lives, area/level and game-active state are now read from
   the actual RayForce companion offsets in the gunlock decompilation (BCD scores at `A5-0x5D16`/
   `A5-0x5D12`, high score at `A5-0x5D06`, lives at `A4+0x80`, level at `A4+0x82`, P1/P2 active flags
