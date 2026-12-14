@@ -7,8 +7,8 @@
   the actual RayForce companion offsets in the gunlock decompilation (BCD scores at `A5-0x5D16`/
   `A5-0x5D12`, high score at `A5-0x5D06`, lives at `A4+0x80`, level at `A4+0x82`, P1/P2 active flags
   at `A5-0x5D1A`/`A5-0x5D18`), replacing the earlier generic offsets.
-- **Demo GIF**: regenerated at 960x540 from the real game with the new bezel module, title/attract
-  sequence and Area 1 gameplay.
+- **Demo GIF**: regenerated at 960x540 in tate mode with the cabinet bezel backdrop (the previous
+  bezel layout), showing the new HIGH SCORE module, title/attract sequence and Area 1 gameplay.
 
 ## ReplicantLayerZero 0.0 — first public release (RayForce native recompilation host)
 
