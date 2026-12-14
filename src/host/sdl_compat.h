@@ -181,9 +181,17 @@ static inline void rlz_draw_rot(SDL_Renderer* r, SDL_Texture* t, const SDL_FRect
     if (!deg) { SDL_RenderCopyF(r, t, nullptr, &dd); return; }
     int tw = 0, th = 0;
     SDL_QueryTexture(t, nullptr, nullptr, &tw, &th);   // SDL2: format + access pointers
-    SDL_Rect sr{0, 0, tw, th}, dr{(int)std::lround(dd.x), (int)std::lround(dd.y),
-                                  (int)std::lround(dd.w), (int)std::lround(dd.h)};
-    SDL_Point center{(int)std::lround(dd.x + dd.w * 0.5), (int)std::lround(dd.y + dd.h * 0.5)};
+    SDL_Rect sr{0, 0, tw, th};
+    // RenderCopyEx rotates dr around center, and center is RELATIVE to dr's top-left (passing absolute
+    // coords shifts the pivot by dr.x/dr.y and lands the rotated frame off to the bottom-right).
+    // The pre-rotation rect must therefore be the footprint with w/h swapped for 90/270, centered on
+    // dd's centre, so that after the rotation the drawn quad lands exactly on dd.
+    const int dw = (int)std::lround(dd.w), dh = (int)std::lround(dd.h);
+    const int cx = (int)std::lround(dd.x) + dw / 2, cy = (int)std::lround(dd.y) + dh / 2;
+    const bool swap = (deg == 90 || deg == 270);
+    const int pw = swap ? dh : dw, ph = swap ? dw : dh;
+    SDL_Rect dr{cx - pw / 2, cy - ph / 2, pw, ph};
+    SDL_Point center{pw / 2, ph / 2};   // relative to dr
     SDL_RenderCopyEx(r, t, &sr, &dr, (double)(360 - deg), &center, SDL_FLIP_NONE);
 }
 static inline void SDL_RenderDebugText(SDL_Renderer* r, float x, float y, const char* s) {
