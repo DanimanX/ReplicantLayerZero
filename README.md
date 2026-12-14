@@ -6,6 +6,8 @@ A native recompilation of **RayForce** (Taito, 1994 — Taito F3 hardware, MAME 
 desktop and handhelds, in the spirit of [Symphony68k](https://github.com/DanimanX/Symphony68k)
 (Bubble Bobble II) and [ReplicantGaiden](https://github.com/DanimanX/ReplicantGaiden) (Gaiden Game).
 
+Follow development and release news on X: **[@DanimanX](https://x.com/DanimanX)**.
+
 The game's 68EC020 program is decompiled to C in
 [Taitof3Decomp](https://github.com/DanimanX/Taitof3Decomp) (`gunlock/`, 2178 routines, verified
 bit-exact against MAME). This project hosts that decompilation: a Musashi 68EC020 interpreter runs
@@ -49,6 +51,19 @@ cmake --build build -j"$(nproc)"
 - `build/replicantlayerzero --native-verify --native-profile-out p.tsv` — measure native routines
   against the interpreter and emit a verification profile.
 - `build/f3run` — headless machine runner.
+
+## Other projects
+
+- [Taitof3Decomp](https://github.com/DanimanX/Taitof3Decomp) — C decompilation of Taito F3 games (`gunlock/` is the source for this project).
+- [Symphony68k](https://github.com/DanimanX/Symphony68k) — Bubble Bobble II / Bubble Symphony native recompilation.
+- [ReplicantGaiden](https://github.com/DanimanX/ReplicantGaiden) — Darius Gaiden native recompilation.
+- [ProjectRedDoor](https://github.com/DanimanX/ProjectRedDoor) — Elevator Action Returns native recompilation.
+- [Replicant303](https://github.com/DanimanX/Replicant303) / [Replicant909](https://github.com/DanimanX/Replicant909) / [ReplicantFM1](https://github.com/DanimanX/ReplicantFM1) / [ReplicantDaw](https://github.com/DanimanX/ReplicantDaw) — music software and synths.
+- More at [github.com/DanimanX](https://github.com/DanimanX).
+
+## Contact
+
+News, test reports and questions: **[@DanimanX on X](https://x.com/DanimanX)** · [danimanx.org](https://danimanx.org) · [GitHub issues](https://github.com/DanimanX/ReplicantLayerZero/issues).
 
 ## Legal
 
