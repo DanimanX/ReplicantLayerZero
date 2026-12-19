@@ -19,7 +19,11 @@ addresses once they have been measured clean against the interpreter.
 > in this repository.
 
 <p align="center">
-  <img src="assets/demo-coin-play.gif" alt="ReplicantLayerZero demo — tate mode with the cabinet bezel backdrop and a 1UP SCORE module at the top left" width="640">
+  <img src="assets/bezel-m2-preview.jpg" alt="ReplicantLayerZero 16:9 M2-style technical telemetry bezel (TACTICAL STATUS + SYSTEM TELEMETRY)" width="760">
+</p>
+
+<p align="center">
+  <img src="assets/demo-coin-play.gif" alt="ReplicantLayerZero demo — tate mode with live 1UP SCORE HUD" width="640">
 </p>
 
 ## Status
@@ -28,8 +32,7 @@ addresses once they have been measured clean against the interpreter.
 - The decompiled routines are compiled and linked (`rlznative`); native dispatch is gated by a
   verification profile (`src/native/native_profile.tsv`) and is currently empty, so the game runs
   entirely on the interpreter until a clean `--native-verify` profile is measured.
-- 16:9 cabinet bezel cropped from the supplied RayForce bezel art, live control / HUD overlays,
-  optional scanlines, HD upscale, remastered audio.
+- Original 16:9 M2 ShotTriggers-style technical telemetry bezel (`TACTICAL STATUS` + `SYSTEM TELEMETRY` with F3 hardware specs, Lock-On multiplier ladder, and Area 01–07 descent gauge — zero copyrighted logos or character art), live control / HUD overlays, optional scanlines, HD upscale, remastered audio.
 
 ## Building
 
