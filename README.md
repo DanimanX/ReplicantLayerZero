@@ -19,11 +19,7 @@ addresses once they have been measured clean against the interpreter.
 > in this repository.
 
 <p align="center">
-  <img src="assets/bezel-m2-preview.jpg" alt="ReplicantLayerZero 16:9 M2-style technical telemetry bezel (TACTICAL STATUS + SYSTEM TELEMETRY)" width="760">
-</p>
-
-<p align="center">
-  <img src="assets/demo-coin-play.gif" alt="ReplicantLayerZero demo — tate mode with live 1UP SCORE HUD" width="640">
+  <img src="assets/demo-coin-play.gif" alt="ReplicantLayerZero demo — tate mode with the M2-style technical telemetry bezel" width="760">
 </p>
 
 ## Status
