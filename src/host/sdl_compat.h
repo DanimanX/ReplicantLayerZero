@@ -175,7 +175,7 @@ static inline int SDL_RenderTexture(SDL_Renderer* r, SDL_Texture* t, const SDL_F
     (void)src;
     return SDL_RenderCopyF(r, t, nullptr, dst);
 }
-// SDL2 twin of rlz_draw_rot (defined in the SDL3 branch above): SDL_RenderCopyEx takes a counter-clockwise angle.
+// SDL2 twin of rlz_draw_rot (defined in the SDL3 branch above): SDL_RenderCopyEx takes a clockwise angle, like deg.
 static inline void rlz_draw_rot(SDL_Renderer* r, SDL_Texture* t, const SDL_FRect& dd, int deg) {
     deg = ((deg % 360) + 360) % 360;
     if (!deg) { SDL_RenderCopyF(r, t, nullptr, &dd); return; }
@@ -192,7 +192,7 @@ static inline void rlz_draw_rot(SDL_Renderer* r, SDL_Texture* t, const SDL_FRect
     const int pw = swap ? dh : dw, ph = swap ? dw : dh;
     SDL_Rect dr{cx - pw / 2, cy - ph / 2, pw, ph};
     SDL_Point center{pw / 2, ph / 2};   // relative to dr
-    SDL_RenderCopyEx(r, t, &sr, &dr, (double)(360 - deg), &center, SDL_FLIP_NONE);
+    SDL_RenderCopyEx(r, t, &sr, &dr, (double)deg, &center, SDL_FLIP_NONE);
 }
 static inline void SDL_RenderDebugText(SDL_Renderer* r, float x, float y, const char* s) {
     static std::vector<SDL_FRect> rects;
