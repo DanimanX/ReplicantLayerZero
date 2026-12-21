@@ -42,6 +42,7 @@ public:
 
     void release();
 
+    void draw_scanlines(SDL_Renderer* ren, const SDL_FRect& game, int strength) const;
 private:
     static constexpr int kPanelW = 189;   /* 16:9 chassis side panel (compute_game_rect at 1280x720) */
     static constexpr int kPanelH = 720;
@@ -73,5 +74,4 @@ private:
     // Score / high score / lives / round and the host status, on the right panel.
     void draw_stats(SDL_Renderer* ren, const SDL_FRect& panel,
                     const GameTelemetry& tel, float time_s) const;
-    void draw_scanlines(SDL_Renderer* ren, const SDL_FRect& game, int strength) const;
 };

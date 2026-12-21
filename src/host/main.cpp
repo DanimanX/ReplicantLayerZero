@@ -785,6 +785,8 @@ int main(int argc, char** argv) {
         const bool tate_bg = tate && bcfg.enabled;
         if (tate_bg) bezel.render(ren, ow, oh, dst, tel_ui, bcfg, time_s, true);
         rlz_draw_rot(ren, tex, dst, st.rotation);
+        // With the tate backdrop the bezel pass is underneath the game, so its scanlines are painted over: draw them again on top.
+        if (tate_bg) { SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND); bezel.draw_scanlines(ren, dst, bcfg.scanlines); }
 
         // Cabinet bezel, live control overlay and the host status strip
         if (!tate_bg) bezel.render(ren, ow, oh, dst, tel_ui, bcfg, time_s, tate);
