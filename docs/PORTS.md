@@ -42,3 +42,5 @@ tools/package_portmaster.sh build/replicantlayerzero aarch64   # folder + zip, n
 The package ships the binary, `assets/bezel-*.bmp`, a launcher that `cd`s into the port folder (so the art and
 `settings.ini` resolve), `gamecontrollerdb.txt` and the gptk mapping. The user adds `gunlock.zip` next to the binary.
 `tools/build_handheld_legacy.sh` builds inside an `ubuntu:18.04` container (old glibc) for firmwares that need it.
+
+The Anbernic RG DS Plus (BananaOS) has its own build script, launcher and settings in [`ports/rgds`](../ports/rgds/README.md).
