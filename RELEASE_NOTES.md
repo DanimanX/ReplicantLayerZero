@@ -1,3 +1,11 @@
+## ReplicantLayerZero 0.3.4 — SDL2 tate rotation fix
+
+- **SDL2 tate rotation fix** ([#3](https://github.com/DanimanX/ReplicantLayerZero/pull/3), thanks `@KClough`):
+  `rlz_draw_rot` in the SDL2 backend (`src/host/sdl_compat.h`) now passes `deg` directly to
+  `SDL_RenderCopyEx` instead of `360 - deg`, matching the clockwise convention of SDL2 and the SDL3
+  backend. Fixes the upside-down picture with the default `rotation=90` on SDL2 / PortMaster
+  handheld builds.
+
 ## ReplicantLayerZero 0.3.1 — tate-mode demo GIF and 0.3 packaging refresh
 
 - **Demo GIF**: `assets/demo-coin-play.gif` re-recorded at 960x540 in the default tate orientation
