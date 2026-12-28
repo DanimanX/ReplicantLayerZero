@@ -643,6 +643,17 @@ int main(int argc, char** argv) {
                 else if (menu) menu_key(k);
             }
         }
+        // RLZ_QUIT_HOLD_MS=<ms>: holding Select+Start that long quits (a short press still opens the menu).
+        static const long quit_hold_ms = std::getenv("RLZ_QUIT_HOLD_MS") ? std::atol(std::getenv("RLZ_QUIT_HOLD_MS")) : 0;
+        static Uint64 combo_since = 0;
+        if (quit_hold_ms > 0) {
+            bool combo = false;
+            for (SDL_Gamepad* g : pads)
+                combo |= SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_START) && SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_BACK);
+            if (!combo) combo_since = 0;
+            else if (!combo_since) combo_since = SDL_GetTicksNS();
+            else if (SDL_GetTicksNS() - combo_since > (Uint64)quit_hold_ms * 1000000ull) running = false;
+        }
         // input (active low)
         const auto* ks = SDL_GetKeyboardState(nullptr);
         uint16_t in0 = 0xFFFF, in1 = 0xFFFF;
