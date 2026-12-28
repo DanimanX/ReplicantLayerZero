@@ -1,3 +1,14 @@
+## ReplicantLayerZero 0.3.5 — Anbernic RG DS Plus (BananaOS) support
+
+- **RG DS Plus (BananaOS) port & release package** ([#4](https://github.com/DanimanX/ReplicantLayerZero/pull/4), thanks `@KClough`):
+  adds `ports/rgds/` with a Docker ARM64 build script, top-screen `RayForce.sh` launcher,
+  `gamecontrollerdb.txt` mapping, and `settings.ini` defaults for BananaOS. Pre-built release
+  archives now include `ReplicantLayerZero-0.3.5-rgds-bananaos.zip` (extract into `roms/ports/`
+  and add your own `gunlock.zip` to `replicantlayerzero/`).
+- **Hold Select+Start to quit (`RLZ_QUIT_HOLD_MS`)**: optional environment variable in
+  `src/host/main.cpp` (off unless set; `1000` in the RG DS Plus launcher) so handhelds without a
+  system-wide quit button can exit cleanly from the pad while keeping short-press menu toggle.
+
 ## ReplicantLayerZero 0.3.4 — SDL2 tate rotation fix
 
 - **SDL2 tate rotation fix** ([#3](https://github.com/DanimanX/ReplicantLayerZero/pull/3), thanks `@KClough`):

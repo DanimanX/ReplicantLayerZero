@@ -78,6 +78,10 @@ jobs:
           docker run --rm -v "$PWD":/src -w /src ubuntu:18.04 tools/build_handheld_legacy.sh
           mkdir -p build-sdl2 && cp build-legacy/replicantlayerzero build-sdl2/replicantlayerzero
 
+      - name: Build RG DS Plus (BananaOS) variant (arm64)
+        if: matrix.name == 'linux-arm64'
+        run: ports/rgds/build.sh
+
       - name: Package
         id: pkg
         run: |
@@ -96,13 +100,18 @@ jobs:
           cp -r docs "dist/$NAME/docs"
           cp -r assets "dist/$NAME/assets"
           PM=""
+          RGDS=""
           if [ "${{ matrix.name }}" = "linux-arm64" ]; then
             cp build-sdl2/replicantlayerzero "dist/$NAME/replicantlayerzero-sdl2"
             tools/package_portmaster.sh build-sdl2/replicantlayerzero "$PWD/dist/pm"
             mv dist/pm/ReplicantLayerZero-portmaster.zip "dist/ReplicantLayerZero-${VER#v}-portmaster.zip"
             PM="dist/ReplicantLayerZero-${VER#v}-portmaster.zip"
+            RGDS_ZIP="$PWD/dist/ReplicantLayerZero-${VER#v}-rgds-bananaos.zip"
+            (cd ports/rgds/out/ports && if command -v zip >/dev/null; then zip -qr "$RGDS_ZIP" RayForce.sh replicantlayerzero; else cmake -E tar cf "$RGDS_ZIP" --format=zip RayForce.sh replicantlayerzero; fi)
+            RGDS="dist/ReplicantLayerZero-${VER#v}-rgds-bananaos.zip"
           fi
           echo "pm=$PM" >> "$GITHUB_OUTPUT"
+          echo "rgds=$RGDS" >> "$GITHUB_OUTPUT"
           cd dist
           if [ "${{ matrix.pkg }}" = "zip" ]; then
             if command -v zip >/dev/null; then zip -qr "$NAME.zip" "$NAME"; else cmake -E tar cf "$NAME.zip" --format=zip "$NAME"; fi
@@ -118,6 +127,7 @@ jobs:
           path: |
             ${{ steps.pkg.outputs.file }}
             ${{ steps.pkg.outputs.pm }}
+            ${{ steps.pkg.outputs.rgds }}
           if-no-files-found: error
 
   release:
